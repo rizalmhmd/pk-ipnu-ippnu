@@ -12,10 +12,24 @@ class AgendaController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $agendas = Agenda::withActiveRegistrationCount()->latest('event_date')->paginate(10);
-        return \Inertia\Inertia::render('Admin/Agendas/Index', compact('agendas'));
+        $search = trim((string) $request->input('search', ''));
+        $agendas = Agenda::withActiveRegistrationCount()
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('title', 'like', "%{$search}%")
+                        ->orWhere('location', 'like', "%{$search}%");
+                });
+            })
+            ->latest('event_date')
+            ->paginate(10)
+            ->withQueryString();
+
+        return \Inertia\Inertia::render('Admin/Agendas/Index', [
+            'agendas' => $agendas,
+            'filters' => ['search' => $search],
+        ]);
     }
 
     /**

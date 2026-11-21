@@ -11,10 +11,23 @@ use Inertia\Inertia;
 
 class ArticleController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $articles = Article::latest()->paginate(10);
-        return Inertia::render('Admin/Articles/Index', compact('articles'));
+        $search = trim((string) $request->input('search', ''));
+        $articles = Article::when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('title', 'like', "%{$search}%")
+                        ->orWhere('author', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return Inertia::render('Admin/Articles/Index', [
+            'articles' => $articles,
+            'filters' => ['search' => $search],
+        ]);
     }
 
     public function create()

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
+import PageHeader from '@/Components/Admin/PageHeader';
 import {
     Plus,
     Edit,
@@ -9,7 +10,6 @@ import {
     User,
     CheckCircle2,
     XCircle,
-    ImageIcon
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useRealtimeUpdates } from '@/Hooks/useRealtimeUpdates';
@@ -29,77 +29,76 @@ export default function Index({ quotes }) {
         <AdminLayout>
             <Head title="Kelola Kutipan" />
 
-            {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
-                <div>
-                    <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white mb-2">Quote & Inspirasi</h1>
-                    <p className="text-slate-500 dark:text-slate-400 font-medium">Manajemen kutipan untuk ditampilkan di halaman depan.</p>
-                </div>
-                <Link
-                    href={route('admin.quotes.create')}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-emerald-600 to-blue-600 text-white rounded-lg font-bold shadow-lg shadow-emerald-900/20 hover:shadow-xl hover:-translate-y-0.5 transition-all text-sm"
-                >
-                    <Plus size={18} />
-                    Tambah Quote
-                </Link>
-            </div>
+            <PageHeader
+                title="Quote &"
+                accent="Inspirasi"
+                subtitle="Manajemen kutipan untuk ditampilkan di halaman depan."
+                action={{ label: 'Tambah Quote', href: route('admin.quotes.create'), icon: Plus }}
+            />
 
-            {/* Quotes Grid */}
-            <div className="flex flex-wrap gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {quotes.map((quote, idx) => (
                     <motion.div
                         key={quote.id}
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: idx * 0.1 }}
-                        className="flex-grow min-w-[320px] max-w-[500px] bg-white dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none p-10 relative group"
+                        transition={{ delay: idx * 0.05 }}
+                        className="bg-white/85 dark:bg-[#0a1320]/85 backdrop-blur-xl rounded-2xl border border-slate-200/70 dark:border-slate-800/70 shadow-xl shadow-slate-200/40 dark:shadow-none p-7 flex flex-col justify-between relative group hover:border-emerald-500/40 transition-all"
                     >
-                        {/* Status Badge */}
-                        <div className="absolute top-8 right-8">
-                            {quote.is_active ? (
-                                <div className="flex items-center gap-2 px-3 py-1 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 rounded-full border border-emerald-100 dark:border-emerald-800 text-[8px] font-black uppercase tracking-widest">
-                                    <CheckCircle2 size={10} /> Active
+                        <div>
+                            <div className="flex items-center justify-between gap-3 mb-5">
+                                <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/50 rounded-xl text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                                    <QuoteIcon size={20} />
                                 </div>
-                            ) : (
-                                <div className="flex items-center gap-2 px-3 py-1 bg-slate-50 dark:bg-slate-800 text-slate-400 dark:text-slate-500 rounded-full border border-slate-100 dark:border-slate-700 text-[8px] font-black uppercase tracking-widest">
-                                    <XCircle size={10} /> Inactive
-                                </div>
-                            )}
+
+                                {quote.is_active ? (
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 rounded-full border border-emerald-200/70 dark:border-emerald-800 text-[10px] font-extrabold uppercase tracking-wider">
+                                        <CheckCircle2 size={12} /> Active
+                                    </span>
+                                ) : (
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-full border border-slate-200/70 dark:border-slate-700 text-[10px] font-extrabold uppercase tracking-wider">
+                                        <XCircle size={12} /> Inactive
+                                    </span>
+                                )}
+                            </div>
+
+                            <p className="text-slate-700 dark:text-slate-200 font-medium leading-relaxed italic mb-6">
+                                &ldquo;{quote.content}&rdquo;
+                            </p>
                         </div>
 
-                        <div className="mb-8 p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg w-fit text-emerald-600 dark:text-emerald-400">
-                            <QuoteIcon size={24} />
-                        </div>
-
-                        <p className="text-slate-700 dark:text-slate-300 font-medium leading-relaxed italic mb-8 relative z-10">
-                            "{quote.content}"
-                        </p>
-
-                        <div className="flex items-center justify-between pt-8 border-t border-slate-50 dark:border-slate-800">
-                            <div className="flex items-center gap-4">
-                                <div className="w-10 h-10 bg-slate-100 dark:bg-slate-800 rounded-lg flex items-center justify-center overflow-hidden border border-slate-50 dark:border-slate-700">
+                        <div className="flex items-center justify-between gap-3 pt-5 border-t border-slate-100 dark:border-slate-800/70">
+                            <div className="flex items-center gap-3 min-w-0">
+                                <div className="w-10 h-10 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center overflow-hidden border border-slate-200/70 dark:border-slate-700 shrink-0">
                                     {quote.image ? (
-                                        <img src={quote.image_url} className="w-full h-full object-cover" />
+                                        <img src={quote.image_url} className="w-full h-full object-cover" alt={quote.author || 'Author'} />
                                     ) : (
-                                        <User size={18} className="text-slate-300" />
+                                        <User size={18} className="text-slate-400" />
                                     )}
                                 </div>
-                                <div className="flex flex-col">
-                                    <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">{quote.author || 'Anonymous'}</span>
-                                    <span className="text-[10px] font-bold text-slate-400">Order: {quote.order}</span>
+                                <div className="min-w-0">
+                                    <p className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider truncate">
+                                        {quote.author || 'Anonymous'}
+                                    </p>
+                                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 font-mono">
+                                        Urutan: {quote.order}
+                                    </p>
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="flex items-center gap-1.5 lg:opacity-70 lg:group-hover:opacity-100 transition-opacity shrink-0">
                                 <Link
                                     href={route('admin.quotes.edit', quote.id)}
-                                    className="p-2.5 bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-all"
+                                    className="p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-xl transition-all"
+                                    title="Edit"
                                 >
                                     <Edit size={16} />
                                 </Link>
                                 <button
+                                    type="button"
                                     onClick={() => handleDelete(quote.id)}
-                                    className="p-2.5 bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all"
+                                    className="p-2 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all"
+                                    title="Hapus"
                                 >
                                     <Trash2 size={16} />
                                 </button>
@@ -110,12 +109,14 @@ export default function Index({ quotes }) {
             </div>
 
             {quotes.length === 0 && (
-                <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-800 p-20 text-center shadow-xl shadow-slate-200/50 dark:shadow-none mt-10">
-                    <div className="w-20 h-20 bg-slate-50 dark:bg-slate-800 rounded-lg flex items-center justify-center text-slate-200 dark:text-slate-700 mx-auto mb-6">
-                        <QuoteIcon size={40} />
+                <div className="bg-white/85 dark:bg-[#0a1320]/85 backdrop-blur-xl rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 p-16 text-center shadow-sm">
+                    <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center text-slate-400 dark:text-slate-500 mx-auto mb-4">
+                        <QuoteIcon size={32} />
                     </div>
-                    <h5 className="text-lg font-bold text-slate-400">Belum Ada Quote</h5>
-                    <p className="text-slate-300 dark:text-slate-600 text-sm italic">Simpan kata-kata inspiratif untuk penyemangat organisasi.</p>
+                    <h5 className="text-base font-bold text-slate-700 dark:text-slate-300">Belum Ada Quote</h5>
+                    <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+                        Simpan kata-kata inspiratif untuk penyemangat organisasi.
+                    </p>
                 </div>
             )}
         </AdminLayout>

@@ -103,8 +103,8 @@ export default function AdminLayout({ children }) {
                 </main>
 
                 {/* Footer */}
-                <div className="py-6 text-center text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest border-t border-slate-200 dark:border-slate-800/70">
-                    &copy; {new Date().getFullYear()} PKPT IPNU IPPNU. Premium System.
+                <div className="py-6 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest border-t border-slate-200 dark:border-slate-800/70">
+                    &copy; {new Date().getFullYear()} PKPT IPNU IPPNU UNSIQ &bull; Portal Administrasi
                 </div>
                 </div>
             </div>

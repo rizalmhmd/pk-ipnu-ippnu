@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import {
     LayoutDashboard,
@@ -22,6 +22,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     const { url } = usePage();
     const { auth } = usePage().props;
     const userRole = auth?.user?.role || 'admin';
+    const [hoveredTooltip, setHoveredTooltip] = useState(null);
 
     // ─── Build menu based on role ──────────────────────────────────────────
 
@@ -63,28 +64,33 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     const NavLink = ({ item }) => (
         <Link
             href={item.href}
+            title={!isOpen ? item.name : undefined}
+            onMouseEnter={(e) => {
+                if (!isOpen && window.innerWidth >= 1024) {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    setHoveredTooltip({
+                        label: item.name,
+                        top: rect.top + rect.height / 2,
+                    });
+                }
+            }}
+            onMouseLeave={() => setHoveredTooltip(null)}
             onClick={() => {
+                setHoveredTooltip(null);
                 // Auto-close sidebar on mobile after navigation
                 if (window.innerWidth < 1024) {
                     setIsOpen(false);
                 }
             }}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${isActive(item.href)
+            className={`relative flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${isActive(item.href)
                 ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white font-semibold shadow-md shadow-emerald-600/25'
-                : 'text-slate-500 hover:bg-emerald-50/80 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-emerald-400'
+                : 'text-slate-600 hover:bg-emerald-50/80 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-emerald-400'
                 }`}
         >
-            <item.icon size={20} strokeWidth={isActive(item.href) ? 2.5 : 2} />
+            <item.icon size={20} strokeWidth={isActive(item.href) ? 2.5 : 2} className="shrink-0" />
             <span className={`font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ${isOpen ? 'opacity-100 w-auto' : 'opacity-0 w-0 lg:opacity-0 lg:w-0'}`}>
                 {item.name}
             </span>
-
-            {/* Tooltip for collapsed state */}
-            {!isOpen && (
-                <div className="absolute left-16 px-2 py-1 bg-slate-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity lg:block hidden pointer-events-none whitespace-nowrap z-50">
-                    {item.name}
-                </div>
-            )}
         </Link>
     );
 
@@ -168,6 +174,16 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                     </div>
                 </div>
             </aside>
+
+            {/* Fixed Tooltip outside aside overflow container */}
+            {!isOpen && hoveredTooltip && (
+                <div
+                    style={{ top: hoveredTooltip.top }}
+                    className="hidden lg:block fixed left-[5.25rem] -translate-y-1/2 px-2.5 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-lg pointer-events-none whitespace-nowrap z-50 border border-slate-700/60"
+                >
+                    {hoveredTooltip.label}
+                </div>
+            )}
         </>
     );
 }

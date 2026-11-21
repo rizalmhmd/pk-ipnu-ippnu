@@ -10,10 +10,30 @@ use Illuminate\Support\Facades\Storage;
 
 class MemberController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $members = Member::latest()->paginate(10);
-        return \Inertia\Inertia::render('Admin/Members/Index', compact('members'));
+        $search = trim((string) $request->input('search', ''));
+        $type = $request->input('type', '');
+
+        $members = Member::when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('name', 'like', "%{$search}%")
+                        ->orWhere('position', 'like', "%{$search}%")
+                        ->orWhere('department', 'like', "%{$search}%");
+                });
+            })
+            ->when(in_array($type, ['ipnu', 'ippnu'], true), fn ($q) => $q->where('type', $type))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return \Inertia\Inertia::render('Admin/Members/Index', [
+            'members' => $members,
+            'filters' => [
+                'search' => $search,
+                'type' => $type,
+            ],
+        ]);
     }
 
     public function create()

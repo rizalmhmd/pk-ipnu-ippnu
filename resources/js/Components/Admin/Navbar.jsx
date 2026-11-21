@@ -31,6 +31,7 @@ export default function Navbar({ toggleSidebar, darkMode, toggleDarkMode }) {
         if (url.startsWith('/admin/quotes')) return 'Quote & Inspirasi';
         if (url.startsWith('/admin/agendas')) return 'Agenda & Kegiatan';
         if (url.startsWith('/admin/registrations')) return 'Pendaftar Kegiatan';
+        if (url.startsWith('/admin/attendance')) return 'Presensi Kegiatan';
         if (url.startsWith('/admin/statistics')) return 'Statistik';
         if (url.startsWith('/admin/page-settings')) return 'Manajemen Halaman';
         if (url.startsWith('/admin/site-settings')) return 'Pengaturan Website';

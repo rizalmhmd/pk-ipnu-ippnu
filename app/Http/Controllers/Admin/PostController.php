@@ -10,10 +10,19 @@ use Illuminate\Support\Facades\Storage;
 
 class PostController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $posts = Post::latest()->paginate(10);
-        return \Inertia\Inertia::render('Admin/Posts/Index', compact('posts'));
+        $search = trim((string) $request->input('search', ''));
+        $posts = Post::with('user:id,name')
+            ->when($search !== '', fn ($q) => $q->where('title', 'like', "%{$search}%"))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return \Inertia\Inertia::render('Admin/Posts/Index', [
+            'posts' => $posts,
+            'filters' => ['search' => $search],
+        ]);
     }
 
     public function create()

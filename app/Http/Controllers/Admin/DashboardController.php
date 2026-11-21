@@ -34,7 +34,8 @@ class DashboardController extends Controller
                     'time' => $post->created_at->diffForHumans(),
                     'timestamp' => $post->created_at->timestamp,
                     'icon' => 'Newspaper',
-                    'color' => 'emerald'
+                    'color' => 'emerald',
+                    'href' => '/admin/posts',
                 ];
             });
             $recentActivities = $recentActivities->merge($recentPosts);
@@ -48,7 +49,8 @@ class DashboardController extends Controller
                     'time' => $article->created_at->diffForHumans(),
                     'timestamp' => $article->created_at->timestamp,
                     'icon' => 'FileText',
-                    'color' => 'blue'
+                    'color' => 'blue',
+                    'href' => '/admin/articles',
                 ];
             });
             $recentActivities = $recentActivities->merge($recentArticles);
@@ -71,7 +73,8 @@ class DashboardController extends Controller
                     'time' => $agenda->created_at->diffForHumans(),
                     'timestamp' => $agenda->created_at->timestamp,
                     'icon' => 'Calendar',
-                    'color' => 'amber'
+                    'color' => 'amber',
+                    'href' => '/admin/agendas',
                 ];
             });
             $recentActivities = $recentActivities->merge($recentAgendas);
@@ -87,7 +90,8 @@ class DashboardController extends Controller
                     'time' => $reg->created_at->diffForHumans(),
                     'timestamp' => $reg->created_at->timestamp,
                     'icon' => 'UserCheck',
-                    'color' => 'emerald'
+                    'color' => 'emerald',
+                    'href' => '/admin/registrations',
                 ];
             });
             $recentActivities = $recentActivities->merge($recentRegistrations);

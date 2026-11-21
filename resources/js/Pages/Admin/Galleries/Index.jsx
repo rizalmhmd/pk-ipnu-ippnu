@@ -1,14 +1,9 @@
 import React from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
+import PageHeader from '@/Components/Admin/PageHeader';
 import Pagination from '@/Components/Pagination';
-import {
-    Plus,
-    Trash2,
-    Image as ImageIcon,
-    MoreVertical,
-    FileImage
-} from 'lucide-react';
+import { Plus, Trash2, FileImage } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useRealtimeUpdates } from '@/Hooks/useRealtimeUpdates';
 import { confirmDelete } from '@/Utils/confirmDelete';
@@ -27,58 +22,61 @@ export default function Index({ galleries }) {
         <AdminLayout>
             <Head title="Kelola Galeri" />
 
-            {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
-                <div>
-                    <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white mb-2">Galeri Foto</h1>
-                    <p className="text-slate-500 dark:text-slate-400 font-medium">Manajemen dokumentasi visual kegiatan organisasi.</p>
-                </div>
-                <Link
-                    href={route('admin.galleries.create')}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-emerald-600 to-blue-600 text-white rounded-lg font-bold shadow-lg shadow-emerald-900/20 hover:shadow-xl hover:-translate-y-0.5 transition-all text-sm"
-                >
-                    <Plus size={18} />
-                    Tambah Foto
-                </Link>
-            </div>
+            <PageHeader
+                title="Galeri"
+                accent="Foto"
+                subtitle="Manajemen dokumentasi visual kegiatan organisasi."
+                action={{ label: 'Tambah Foto', href: route('admin.galleries.create'), icon: Plus }}
+            />
 
-            {/* Gallery Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {galleries.data.map((item, idx) => (
                     <motion.div
                         key={item.id}
-                        initial={{ opacity: 0, scale: 0.9 }}
+                        initial={{ opacity: 0, scale: 0.96 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: idx * 0.05 }}
-                        className="group bg-white dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none overflow-hidden hover:shadow-2xl hover:shadow-emerald-900/10 transition-all duration-500"
+                        transition={{ delay: idx * 0.04 }}
+                        className="group bg-white/85 dark:bg-[#0a1320]/85 backdrop-blur-xl rounded-2xl border border-slate-200/70 dark:border-slate-800/70 shadow-lg shadow-slate-200/40 dark:shadow-none overflow-hidden hover:border-emerald-500/40 transition-all duration-300"
                     >
                         <div className="aspect-square relative overflow-hidden">
                             <img
                                 src={item.image_url}
-                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                                 alt={item.title}
                             />
-                            <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center gap-3">
+                            <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                 <button
+                                    type="button"
                                     onClick={() => handleDelete(item.id)}
-                                    className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-lg flex items-center justify-center text-white hover:bg-red-500 hover:text-white transition-all shadow-lg"
-                                    title="Hapus"
+                                    className="w-11 h-11 bg-white/90 text-red-600 hover:bg-red-600 hover:text-white rounded-xl flex items-center justify-center transition-all shadow-lg"
+                                    title="Hapus Foto"
                                 >
-                                    <Trash2 size={20} />
+                                    <Trash2 size={18} />
                                 </button>
                             </div>
                         </div>
-                        <div className="p-6">
-                            <h4 className="font-bold text-slate-800 dark:text-slate-200 text-sm line-clamp-2 leading-relaxed">
+                        <div className="p-5">
+                            <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm line-clamp-2 leading-relaxed min-h-[2.75rem]">
                                 {item.title}
                             </h4>
-                            <div className="mt-4 flex items-center justify-between">
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                    {new Date(item.created_at).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })}
+                            <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/70 flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                    {new Date(item.created_at).toLocaleDateString('id-ID', {
+                                        month: 'short',
+                                        year: 'numeric',
+                                    })}
                                 </span>
-                                <div className="p-1 px-2.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 rounded-lg text-[8px] font-bold uppercase tracking-widest">
-                                    JPEG/PNG
-                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => handleDelete(item.id)}
+                                    className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 text-[11px] font-bold"
+                                >
+                                    <Trash2 size={12} />
+                                    Hapus
+                                </button>
+                                <span className="hidden lg:inline-block px-2.5 py-0.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 rounded-md text-[10px] font-bold uppercase tracking-wider">
+                                    Dokumentasi
+                                </span>
                             </div>
                         </div>
                     </motion.div>
@@ -86,21 +84,18 @@ export default function Index({ galleries }) {
             </div>
 
             {galleries.data.length === 0 && (
-                <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-800 p-20 text-center shadow-xl shadow-slate-200/50 dark:shadow-none">
-                    <div className="w-20 h-20 bg-slate-50 dark:bg-slate-800 rounded-lg flex items-center justify-center text-slate-200 dark:text-slate-700 mx-auto mb-6">
-                        <FileImage size={40} />
+                <div className="bg-white/85 dark:bg-[#0a1320]/85 backdrop-blur-xl rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 p-16 text-center shadow-sm">
+                    <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center text-slate-400 dark:text-slate-500 mx-auto mb-4">
+                        <FileImage size={32} />
                     </div>
-                    <h5 className="text-lg font-bold text-slate-400">Belum Ada Foto</h5>
-                    <p className="text-slate-300 dark:text-slate-600 text-sm italic">Gallery foto masih kosong, upload dokumentasi pertama Anda.</p>
+                    <h5 className="text-base font-bold text-slate-700 dark:text-slate-300">Belum Ada Foto</h5>
+                    <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+                        Galeri foto masih kosong, unggah dokumentasi pertama Anda.
+                    </p>
                 </div>
             )}
 
-            {/* Pagination */}
-            {galleries.data.length > 0 && (
-                <div className="scale-90 -mt-10">
-                    <Pagination links={galleries.links} />
-                </div>
-            )}
+            {galleries.data.length > 0 && <Pagination links={galleries.links} compact />}
         </AdminLayout>
     );
 }
