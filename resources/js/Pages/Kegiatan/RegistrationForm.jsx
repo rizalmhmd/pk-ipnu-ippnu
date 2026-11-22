@@ -129,9 +129,16 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
         });
     };
 
+    const isApprovedView = Boolean(existingRegistration && existingRegistration.status === 'approved');
     const imageSrc = agenda.image_url || (agenda.image?.startsWith('http') ? agenda.image : (agenda.image ? `/${agenda.image}` : null));
     const formattedDate = formatEventDate(agenda.event_date);
     const formattedTime = agenda.event_time ? `${agenda.event_time.substring(0, 5)} WIB` : null;
+
+    const quotaPercent = agenda.max_participants > 0
+        ? Math.min(100, Math.round(((agenda.total_registered || 0) / agenda.max_participants) * 100))
+        : 0;
+    const isQuotaLow = !agenda.is_quota_full && agenda.max_participants > 0 && quotaPercent >= 80;
+    const isSpecialCategory = String(agenda.category || '').toLowerCase() === 'khusus';
 
     const paymentOptions = [
         {
@@ -161,21 +168,21 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
             <Head title={`Daftar Kegiatan - ${agenda.title}`} />
 
             {/* Header */}
-            <div className="bg-emerald-900 pt-28 pb-16 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none"></div>
-                <div className="absolute bottom-0 left-0 w-72 h-72 bg-emerald-400/10 rounded-full blur-3xl -ml-24 -mb-24 pointer-events-none"></div>
-                <div className="container mx-auto px-6 relative z-10">
-                    <div className="max-w-4xl mx-auto text-center">
+            <div className="bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 pt-24 sm:pt-28 pb-12 sm:pb-14 relative overflow-hidden border-b border-emerald-950/30">
+                <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-400/15 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none"></div>
+                <div className="absolute bottom-0 left-0 w-72 h-72 bg-teal-400/10 rounded-full blur-3xl -ml-24 -mb-24 pointer-events-none"></div>
+                <div className="container mx-auto px-4 sm:px-6 relative z-10">
+                    <div className={`${isApprovedView ? 'max-w-2xl text-center' : 'max-w-6xl text-left'} mx-auto`}>
                         <Link
                             href={route('kegiatan.index')}
-                            className="inline-flex items-center gap-2 text-sm font-medium text-emerald-200 hover:text-white mb-4 transition-colors"
+                            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-emerald-200 hover:text-white mb-3 transition-colors"
                         >
                             <i className="fas fa-arrow-left" aria-hidden="true"></i> Kembali ke Kegiatan
                         </Link>
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white font-serif mb-3 leading-tight">
+                        <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white font-serif leading-tight">
                             Pendaftaran Kegiatan
                         </h1>
-                        <p className="text-emerald-100 text-base md:text-lg max-w-2xl mx-auto">
+                        <p className="text-emerald-100/90 text-sm sm:text-base md:text-lg mt-1.5 max-w-3xl">
                             {agenda.title}
                         </p>
                     </div>
@@ -183,13 +190,13 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
             </div>
 
             {/* Main Content */}
-            <div className="container mx-auto px-4 sm:px-6 pb-16 -mt-8 relative z-20">
-                {existingRegistration && existingRegistration.status === 'approved' ? (
+            <div className="container mx-auto px-4 sm:px-6 pb-16 -mt-6 relative z-20">
+                {isApprovedView ? (
                     <div className="max-w-2xl mx-auto">
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            className="bg-white rounded-2xl shadow-xl shadow-emerald-900/10 border border-slate-100 p-8 md:p-12 text-center"
+                            className="bg-white rounded-2xl shadow-xl shadow-slate-900/5 border border-slate-200/80 p-8 md:p-12 text-center"
                         >
                             <div className="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl shadow-inner">
                                 <i className="fas fa-check-circle" aria-hidden="true"></i>
@@ -225,26 +232,26 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                             </div>
                             <Link
                                 href={route('kegiatan.index')}
-                                className="inline-flex items-center gap-2 px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-200 transition-all"
+                                className="inline-flex items-center gap-2 px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-900/15 transition-all"
                             >
                                 <i className="fas fa-calendar-alt" aria-hidden="true"></i> Lihat Kegiatan Lainnya
                             </Link>
                         </motion.div>
                     </div>
                 ) : (
-                    <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
                         {/* Left Column: Ringkasan Kegiatan & Pamflet */}
                         <motion.aside
                             initial={{ opacity: 0, y: 16 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="lg:col-span-5 lg:sticky lg:top-24 bg-white rounded-2xl shadow-xl shadow-emerald-900/10 border border-slate-100 overflow-hidden"
+                            className="lg:col-span-5 lg:sticky lg:top-24 bg-white rounded-2xl shadow-xl shadow-slate-900/5 border border-slate-200/80 overflow-hidden"
                         >
                             {imageSrc && (
                                 <div className="bg-slate-900/5 border-b border-slate-100">
                                     <img
                                         src={imageSrc}
                                         alt={agenda.title ? `Pamflet ${agenda.title}` : 'Pamflet Agenda'}
-                                        className="w-full max-h-[380px] object-contain mx-auto"
+                                        className="w-full max-h-[360px] object-contain mx-auto"
                                         onError={(e) => {
                                             e.currentTarget.parentElement.style.display = 'none';
                                         }}
@@ -252,11 +259,17 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                 </div>
                             )}
 
-                            <div className="p-6 md:p-7 space-y-6">
+                            <div className="p-6 md:p-7 space-y-5">
                                 {/* Judul & Kategori */}
                                 <div>
                                     {agenda.category && (
-                                        <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/70 mb-2.5">
+                                        <span
+                                            className={`inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border mb-2.5 ${
+                                                isSpecialCategory
+                                                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                                    : 'bg-slate-100 text-slate-700 border-slate-200'
+                                            }`}
+                                        >
                                             {agenda.category}
                                         </span>
                                     )}
@@ -275,7 +288,7 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                     <div className="space-y-3 pt-4 border-t border-slate-100 text-sm">
                                         {formattedDate && (
                                             <div className="flex items-start gap-3">
-                                                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                                                <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 mt-0.5">
                                                     <i className="fas fa-calendar-day text-xs" aria-hidden="true"></i>
                                                 </div>
                                                 <div>
@@ -286,7 +299,7 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                         )}
                                         {formattedTime && (
                                             <div className="flex items-start gap-3">
-                                                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                                                <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 mt-0.5">
                                                     <i className="fas fa-clock text-xs" aria-hidden="true"></i>
                                                 </div>
                                                 <div>
@@ -310,14 +323,28 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                 )}
 
                                 {/* HTM / Biaya Pendaftaran */}
-                                <div className="p-4 bg-emerald-50/80 border border-emerald-200/70 rounded-xl flex items-center justify-between gap-3">
+                                <div
+                                    className={`p-4 rounded-xl border flex items-center justify-between gap-3 ${
+                                        isFree
+                                            ? 'bg-emerald-50/70 border-emerald-200/80'
+                                            : 'bg-amber-50/70 border-amber-200/80'
+                                    }`}
+                                >
                                     <div>
-                                        <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">Biaya Pendaftaran</p>
-                                        <p className="text-xs text-emerald-700 mt-0.5">
+                                        <p className={`text-xs font-bold uppercase tracking-wider ${isFree ? 'text-emerald-800' : 'text-amber-900'}`}>
+                                            Biaya Pendaftaran
+                                        </p>
+                                        <p className={`text-xs mt-0.5 ${isFree ? 'text-emerald-700' : 'text-amber-800'}`}>
                                             {isFree ? 'Terbuka tanpa dipungut biaya' : 'Pilih metode bayar di formulir'}
                                         </p>
                                     </div>
-                                    <div className="text-base sm:text-lg font-black text-emerald-700 bg-white px-3.5 py-1.5 rounded-lg border border-emerald-100 shadow-xs shrink-0">
+                                    <div
+                                        className={`text-sm sm:text-base font-black px-3.5 py-1.5 rounded-lg shrink-0 ${
+                                            isFree
+                                                ? 'bg-emerald-600 text-white shadow-xs'
+                                                : 'bg-white text-amber-900 border border-amber-200 shadow-xs'
+                                        }`}
+                                    >
                                         {isFree ? 'Gratis' : agenda.registration_fee}
                                     </div>
                                 </div>
@@ -327,14 +354,16 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                     <div className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/80">
                                         <div className="flex items-center justify-between gap-2 mb-2">
                                             <div className="flex items-center gap-2">
-                                                <i className="fas fa-users text-emerald-600 text-xs" aria-hidden="true"></i>
+                                                <i className="fas fa-users text-slate-600 text-xs" aria-hidden="true"></i>
                                                 <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">Kuota Peserta</span>
                                             </div>
                                             <span
                                                 className={`text-xs font-extrabold px-2.5 py-1 rounded-full ${
                                                     agenda.is_quota_full
                                                         ? 'bg-red-100 text-red-700'
-                                                        : 'bg-emerald-100 text-emerald-800'
+                                                        : isQuotaLow
+                                                            ? 'bg-amber-100 text-amber-800'
+                                                            : 'bg-emerald-100 text-emerald-800'
                                                 }`}
                                             >
                                                 {agenda.is_quota_full
@@ -344,10 +373,14 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                         </div>
                                         <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
                                             <div
-                                                className={`h-full transition-all duration-500 ${agenda.is_quota_full ? 'bg-red-500' : 'bg-emerald-500'}`}
-                                                style={{
-                                                    width: `${Math.min(100, Math.round(((agenda.total_registered || 0) / agenda.max_participants) * 100))}%`,
-                                                }}
+                                                className={`h-full transition-all duration-500 ${
+                                                    agenda.is_quota_full
+                                                        ? 'bg-red-500'
+                                                        : isQuotaLow
+                                                            ? 'bg-amber-500'
+                                                            : 'bg-emerald-600'
+                                                }`}
+                                                style={{ width: `${quotaPercent}%` }}
                                             ></div>
                                         </div>
                                     </div>
@@ -360,7 +393,7 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.05 }}
-                            className="lg:col-span-7 bg-white rounded-2xl shadow-xl shadow-emerald-900/10 border border-slate-100 p-6 sm:p-8 md:p-10"
+                            className="lg:col-span-7 bg-white rounded-2xl shadow-xl shadow-slate-900/5 border border-slate-200/80 p-6 sm:p-8 md:p-10"
                         >
                             {/* Pending Registration Banner */}
                             {existingRegistration && existingRegistration.status === 'pending' && (
@@ -410,7 +443,7 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                 </div>
                             ) : (
                                 <>
-                                    <div className="pb-6 mb-6 border-b border-slate-100">
+                                    <div className="pb-5 mb-6 border-b border-slate-100">
                                         <h2 className="text-xl md:text-2xl font-extrabold text-slate-800 font-serif">
                                             Formulir Data Peserta
                                         </h2>
@@ -475,8 +508,10 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                             const rawVal = data.responses[fieldId] || '';
                                             const nikInfo = isNikField ? parseFullNik(rawVal) : null;
                                             const fieldError = errors[`responses.${fieldId}`];
-                                            const baseInputClasses = `w-full px-4 py-3 bg-slate-50 border-2 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all ${
-                                                fieldError ? 'border-red-500 bg-red-50/70' : 'border-slate-200 focus:border-emerald-500 focus:bg-white'
+                                            const baseInputClasses = `w-full px-4 py-3 bg-slate-50/80 border-2 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all ${
+                                                fieldError
+                                                    ? 'border-red-500 bg-red-50/70'
+                                                    : 'border-slate-200 hover:border-slate-300 focus:border-emerald-600 focus:bg-white'
                                             }`;
 
                                             return (
@@ -491,7 +526,7 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                                             )}
                                                         </label>
                                                         {isPhoneField && (
-                                                            <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2.5 py-0.5 rounded-md">
+                                                            <span className="text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-md">
                                                                 Kunci Verifikasi Utama
                                                             </span>
                                                         )}
@@ -499,7 +534,7 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
 
                                                     {isPhoneField && (
                                                         <p id={helpId} className="text-xs text-slate-600">
-                                                            Gunakan nomor WhatsApp aktif untuk konfirmasi pendaftaran & grup koordinasi.
+                                                            Gunakan nomor WhatsApp aktif untuk konfirmasi pendaftaran &amp; grup koordinasi.
                                                         </p>
                                                     )}
 
@@ -564,14 +599,14 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                                                         initial={{ opacity: 0, height: 0, y: -5 }}
                                                                         animate={{ opacity: 1, height: 'auto', y: 0 }}
                                                                         exit={{ opacity: 0, height: 0 }}
-                                                                        className="p-4 bg-gradient-to-br from-emerald-50/90 to-teal-50/70 border-2 border-emerald-300/70 rounded-xl space-y-3 overflow-hidden shadow-xs text-slate-700"
+                                                                        className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-3 overflow-hidden text-slate-700"
                                                                     >
-                                                                        <div className="flex items-center justify-between pb-2.5 border-b border-emerald-200/60">
+                                                                        <div className="flex items-center justify-between pb-2.5 border-b border-emerald-200/70">
                                                                             <span
-                                                                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black shadow-xs ${
+                                                                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
                                                                                     nikInfo.isFemale
-                                                                                        ? 'bg-pink-100 text-pink-700 border border-pink-200'
-                                                                                        : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                                                                        ? 'bg-pink-100 text-pink-800 border border-pink-200'
+                                                                                        : 'bg-slate-100 text-slate-800 border border-slate-200'
                                                                                 }`}
                                                                             >
                                                                                 <i className={`fas ${nikInfo.isFemale ? 'fa-female' : 'fa-male'}`} aria-hidden="true"></i>
@@ -583,9 +618,9 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                                                             </span>
                                                                         </div>
 
-                                                                        <div className="bg-white/90 p-3.5 rounded-xl border border-emerald-100 shadow-xs space-y-2">
-                                                                            <div className="flex items-center gap-2 font-black text-slate-800 pb-1.5 border-b border-slate-100 text-sm">
-                                                                                <i className="fas fa-map-marked-alt text-emerald-600" aria-hidden="true"></i>
+                                                                        <div className="bg-white p-3.5 rounded-xl border border-slate-200/80 space-y-2">
+                                                                            <div className="flex items-center gap-2 font-bold text-slate-800 pb-1.5 border-b border-slate-100 text-sm">
+                                                                                <i className="fas fa-map-marked-alt text-slate-600" aria-hidden="true"></i>
                                                                                 <span>Wilayah Administrasi KTP</span>
                                                                             </div>
 
@@ -604,7 +639,7 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                                                                 </div>
                                                                             </div>
                                                                         </div>
-                                                                        <p className="text-xs text-emerald-800/80">
+                                                                        <p className="text-xs text-slate-600">
                                                                             Data wilayah &amp; tanggal lahir diisi otomatis. Periksa kembali jika kota penerbitan KTP berbeda dengan tempat lahir.
                                                                         </p>
                                                                     </motion.div>
@@ -616,7 +651,7 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                                                         animate={{ opacity: 1, y: 0 }}
                                                                         className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 flex items-center gap-2"
                                                                     >
-                                                                        <i className="fas fa-exclamation-triangle text-amber-500" aria-hidden="true"></i>
+                                                                        <i className="fas fa-exclamation-triangle text-amber-600" aria-hidden="true"></i>
                                                                         <span>{nikInfo.message}</span>
                                                                     </motion.div>
                                                                 )}
@@ -648,15 +683,13 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                         {/* Payment Section (Placed after participant data) */}
                                         {!isFree && (
                                             <div className="pt-6 border-t border-slate-100 space-y-5">
-                                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                                    <div>
-                                                        <h3 className="text-base font-extrabold text-slate-800 font-serif">
-                                                            Metode Pembayaran
-                                                        </h3>
-                                                        <p className="text-xs text-slate-600 mt-0.5">
-                                                            Pilih cara pembayaran biaya pendaftaran ({agenda.registration_fee}).
-                                                        </p>
-                                                    </div>
+                                                <div>
+                                                    <h3 className="text-base font-extrabold text-slate-800 font-serif">
+                                                        Metode Pembayaran
+                                                    </h3>
+                                                    <p className="text-xs text-slate-600 mt-0.5">
+                                                        Pilih cara pembayaran biaya pendaftaran ({agenda.registration_fee}).
+                                                    </p>
                                                 </div>
 
                                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="Metode Pembayaran">
@@ -668,14 +701,16 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                                                 htmlFor={`payment-${option.value}`}
                                                                 className={`flex flex-col justify-between p-4 rounded-xl cursor-pointer border-2 transition-all focus-within:ring-2 focus-within:ring-emerald-500/30 ${
                                                                     isSelected
-                                                                        ? 'border-emerald-500 bg-emerald-50/80 shadow-xs'
-                                                                        : 'border-slate-200 bg-white hover:border-emerald-200 hover:bg-slate-50/50'
+                                                                        ? 'border-emerald-600 bg-emerald-50/60 shadow-xs'
+                                                                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
                                                                 }`}
                                                             >
-                                                                <div className="flex items-start justify-between gap-2 mb-2">
-                                                                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm ${
-                                                                        isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500'
-                                                                    }`}>
+                                                                <div className="flex items-start justify-between gap-2 mb-2.5">
+                                                                    <div
+                                                                        className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-colors ${
+                                                                            isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'
+                                                                        }`}
+                                                                    >
                                                                         <i className={`fas ${option.icon}`} aria-hidden="true"></i>
                                                                     </div>
                                                                     <input
@@ -701,11 +736,11 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                                 )}
 
                                                 {data.payment_method === 'transfer' && (
-                                                    <div className="p-5 border-2 border-emerald-100 rounded-xl bg-emerald-50/30 space-y-4">
+                                                    <div className="p-5 border border-slate-200 rounded-xl bg-slate-50/80 space-y-4">
                                                         {agenda.payment_account ? (
-                                                            <div className="p-4 bg-white rounded-lg border border-emerald-200/70 flex flex-wrap items-center justify-between gap-3">
+                                                            <div className="p-4 bg-white rounded-lg border border-slate-200 flex flex-wrap items-center justify-between gap-3">
                                                                 <div>
-                                                                    <p className="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-0.5">
+                                                                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-0.5">
                                                                         Informasi Rekening Tujuan
                                                                     </p>
                                                                     <p className="font-black text-slate-800 text-base sm:text-lg">{agenda.payment_account}</p>
@@ -713,9 +748,9 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                                                 <button
                                                                     type="button"
                                                                     onClick={handleCopyAccount}
-                                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors"
+                                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors"
                                                                 >
-                                                                    <i className={`fas ${copiedAccount ? 'fa-check' : 'fa-copy'}`} aria-hidden="true"></i>
+                                                                    <i className={`fas ${copiedAccount ? 'fa-check text-emerald-600' : 'fa-copy'}`} aria-hidden="true"></i>
                                                                     {copiedAccount ? 'Tersalin' : 'Salin'}
                                                                 </button>
                                                             </div>
@@ -736,8 +771,8 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                                                 onChange={(e) => setData('payment_proof', e.target.files[0] || null)}
                                                                 required
                                                                 aria-invalid={Boolean(errors.payment_proof)}
-                                                                className={`w-full px-4 py-3 bg-white border-2 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 ${
-                                                                    errors.payment_proof ? 'border-red-500 bg-red-50' : 'border-slate-200 focus:border-emerald-500'
+                                                                className={`w-full px-4 py-3 bg-white border-2 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 ${
+                                                                    errors.payment_proof ? 'border-red-500 bg-red-50' : 'border-slate-200 focus:border-emerald-600'
                                                                 }`}
                                                             />
                                                             {data.payment_proof && (
@@ -758,12 +793,12 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                         {/* Submit Section */}
                                         <div className="pt-6 border-t border-slate-100 space-y-4">
                                             {!isFree && (
-                                                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-50 rounded-xl border border-slate-200/70 text-xs sm:text-sm">
+                                                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-50 rounded-xl border border-slate-200/80 text-xs sm:text-sm">
                                                     <span className="text-slate-600">
                                                         Metode: <strong className="text-slate-800">{selectedPaymentOption?.title}</strong>
                                                     </span>
                                                     <span className="text-slate-600">
-                                                        Total HTM: <strong className="text-emerald-700">{agenda.registration_fee}</strong>
+                                                        Total HTM: <strong className="text-amber-800">{agenda.registration_fee}</strong>
                                                     </span>
                                                 </div>
                                             )}
@@ -771,7 +806,7 @@ export default function RegistrationForm({ agenda, pageSetting, existingRegistra
                                             <button
                                                 type="submit"
                                                 disabled={processing}
-                                                className="w-full py-4 px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-900/15 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 flex items-center justify-center gap-2.5"
+                                                className="w-full py-4 px-6 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold rounded-xl shadow-lg shadow-emerald-900/20 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 flex items-center justify-center gap-2.5"
                                             >
                                                 {processing ? (
                                                     <>
