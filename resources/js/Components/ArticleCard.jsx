@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { Link } from '@inertiajs/react';
 
 export default function ArticleCard({ article, idx }) {
+    const detailHref = `/artikel/${article.slug}`;
+
     return (
         <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -11,7 +13,7 @@ export default function ArticleCard({ article, idx }) {
             transition={{ delay: idx * 0.05 }}
             className="bg-white rounded-lg shadow-lg shadow-slate-200/50 overflow-hidden border border-slate-100 group hover:shadow-2xl hover:shadow-emerald-900/10 transition-all duration-500 flex flex-col h-full"
         >
-            <div className="relative h-40 sm:h-56 overflow-hidden">
+            <Link href={detailHref} className="relative h-40 sm:h-56 overflow-hidden block">
                 {article.image_url ? (
                     <img
                         src={article.image_url}
@@ -30,10 +32,10 @@ export default function ArticleCard({ article, idx }) {
                         Artikel
                     </span>
                 </div>
-            </div>
+            </Link>
 
             <div className="p-4 sm:p-6 flex flex-col flex-grow">
-                <div className="flex items-center gap-3 text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-2 sm:mb-3">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-2 sm:mb-3">
                     <div className="flex items-center gap-1.5">
                         <i className="far fa-calendar-alt text-emerald-500"></i>
                         {new Date(article.published_at || article.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -44,11 +46,13 @@ export default function ArticleCard({ article, idx }) {
                         {article.author || 'Admin'}
                     </div>
                 </div>
-                <h3 className="text-sm sm:text-lg font-bold text-slate-800 mb-3 sm:mb-4 font-serif line-clamp-2 leading-tight group-hover:text-emerald-700 transition-colors">
-                    {article.title}
-                </h3>
+                <Link href={detailHref} className="block mb-3 sm:mb-4">
+                    <h3 className="text-sm sm:text-lg font-bold text-slate-800 font-serif line-clamp-2 leading-tight group-hover:text-emerald-700 transition-colors">
+                        {article.title}
+                    </h3>
+                </Link>
                 <Link
-                    href={`/artikel/${article.slug}`}
+                    href={detailHref}
                     className="inline-flex items-center gap-2 text-emerald-600 font-bold text-[11px] sm:text-xs group/btn mt-auto"
                 >
                     Baca Selengkapnya

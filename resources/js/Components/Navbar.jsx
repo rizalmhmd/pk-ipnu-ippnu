@@ -75,6 +75,12 @@ export default function Navbar() {
                                 className="relative group"
                                 onMouseEnter={() => link.dropdown && setActiveDropdown(link.name)}
                                 onMouseLeave={() => link.dropdown && setActiveDropdown(null)}
+                                onFocus={() => link.dropdown && setActiveDropdown(link.name)}
+                                onBlur={(e) => {
+                                    if (link.dropdown && !e.currentTarget.contains(e.relatedTarget)) {
+                                        setActiveDropdown(null);
+                                    }
+                                }}
                             >
                                 <Link
                                     href={link.path}
@@ -130,7 +136,10 @@ export default function Navbar() {
 
                     {/* Mobile Toggler */}
                     <button
+                        type="button"
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                        aria-label={isMobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+                        aria-expanded={isMobileMenuOpen}
                         className="lg:hidden w-10 h-10 flex items-center justify-center text-white text-xl bg-emerald-700/80 hover:bg-emerald-700 rounded-lg transition-colors shadow-lg"
                     >
                         <i className={`fas ${isMobileMenuOpen ? 'fa-times' : 'fa-bars'}`}></i>
@@ -171,7 +180,9 @@ export default function Navbar() {
                                         )}
                                     </div>
                                     <button
+                                        type="button"
                                         onClick={() => setIsMobileMenuOpen(false)}
+                                        aria-label="Tutup menu"
                                         className="w-10 h-10 flex items-center justify-center text-emerald-100 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-all"
                                     >
                                         <i className="fas fa-times text-lg"></i>
@@ -183,7 +194,7 @@ export default function Navbar() {
                                     </h2>
                                     <div className="flex items-center gap-2">
                                         <div className="h-[1px] w-4 bg-emerald-400"></div>
-                                        <span className="text-[10px] text-emerald-300 font-bold uppercase tracking-[0.2em]">Official Portal</span>
+                                        <span className="text-[10px] text-emerald-300 font-bold uppercase tracking-[0.2em]">Portal Resmi</span>
                                     </div>
                                 </div>
                             </div>
@@ -263,7 +274,7 @@ export default function Navbar() {
 
                             {/* Footer / Contact */}
                             <div className="p-8 border-t border-white/5 bg-black/10">
-                                <p className="text-[10px] text-emerald-500/50 font-bold uppercase tracking-[0.2em] mb-4">Get in Touch</p>
+                                <p className="text-[10px] text-emerald-500/50 font-bold uppercase tracking-[0.2em] mb-4">Hubungi Kami</p>
                                 <div className="flex gap-4">
                                     {[
                                         { key: 'instagram', href: siteSetting?.instagram, iconClass: 'fab fa-instagram' },
