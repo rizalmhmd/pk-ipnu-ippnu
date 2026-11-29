@@ -26,80 +26,80 @@ function buildFourPointSparklePath(cx, cy, outerR, innerR) {
 const LEFT_TO_RIGHT_CONFIG = {
     viewBox: '0 0 1200 760',
     mainPath:
-        'M 120 0 C 90 120, 60 220, 140 330 C 240 460, 740 430, 960 560 C 1070 625, 1080 695, 1060 760',
+        'M 95 0 C 70 130, 48 270, 92 395 C 122 478, 360 468, 660 486 C 890 500, 1065 555, 1060 760',
     companionPath:
-        'M 155 0 C 190 110, 115 210, 105 315 C 95 430, 620 490, 880 540 C 1020 568, 1110 660, 1030 760',
+        'M 125 0 C 145 125, 88 260, 74 385 C 62 485, 320 502, 620 492 C 860 484, 1095 570, 1030 760',
     ornaments: [
         {
             id: 'ltr-curl-1',
             type: 'curl',
-            at: 0.14,
-            path: 'M 95 125 C 62 110, 48 135, 65 148 C 76 156, 86 146, 78 138',
+            at: 0.12,
+            path: 'M 76 125 C 44 110, 32 135, 50 148 C 61 156, 70 146, 62 138',
         },
         {
             id: 'ltr-leaf-1',
             type: 'leaf',
-            at: 0.22,
-            path: 'M 145 215 C 165 202, 182 214, 186 232 C 168 234, 152 228, 145 215 Z',
-            veinPath: 'M 148 217 Q 167 222, 181 230',
+            at: 0.2,
+            path: 'M 112 225 C 132 212, 148 224, 152 242 C 134 244, 118 238, 112 225 Z',
+            veinPath: 'M 115 227 Q 133 232, 147 240',
         },
         {
             id: 'ltr-star-1',
             type: 'star',
             at: 0.28,
-            cx: 64,
-            cy: 240,
-            path: buildFivePointStarPath(64, 240, 10, 4.3),
+            cx: 46,
+            cy: 265,
+            path: buildFivePointStarPath(46, 265, 10, 4.3),
         },
         {
             id: 'ltr-curl-2',
             type: 'curl',
-            at: 0.4,
-            path: 'M 165 355 C 205 330, 228 360, 206 378 C 192 389, 178 377, 189 367',
+            at: 0.38,
+            path: 'M 95 405 C 125 385, 146 410, 128 428 C 115 440, 102 428, 112 418',
         },
         {
             id: 'ltr-sparkle-1',
             type: 'star',
-            at: 0.54,
-            cx: 520,
-            cy: 450,
-            path: buildFourPointSparklePath(520, 450, 9.5, 4.5),
+            at: 0.52,
+            cx: 435,
+            cy: 482,
+            path: buildFourPointSparklePath(435, 482, 9.5, 4.5),
         },
         {
             id: 'ltr-leaf-2',
             type: 'leaf',
             at: 0.62,
-            path: 'M 685 486 C 704 468, 725 476, 732 494 C 712 500, 695 496, 685 486 Z',
-            veinPath: 'M 688 487 Q 709 488, 727 492',
+            path: 'M 636 485 C 655 468, 676 476, 682 494 C 662 499, 646 495, 636 485 Z',
+            veinPath: 'M 639 486 Q 660 487, 677 492',
         },
         {
             id: 'ltr-curl-3',
             type: 'curl',
-            at: 0.76,
-            path: 'M 940 550 C 966 520, 998 538, 984 562 C 974 576, 956 570, 963 557',
+            at: 0.74,
+            path: 'M 930 522 C 958 494, 990 512, 976 535 C 966 549, 948 543, 955 530',
         },
         {
             id: 'ltr-star-2',
             type: 'star',
-            at: 0.82,
-            cx: 1020,
-            cy: 520,
-            path: buildFivePointStarPath(1020, 520, 9.5, 4.1),
+            at: 0.8,
+            cx: 1018,
+            cy: 508,
+            path: buildFivePointStarPath(1018, 508, 9.5, 4.1),
         },
         {
             id: 'ltr-leaf-3',
             type: 'leaf',
-            at: 0.88,
-            path: 'M 1068 648 C 1090 638, 1106 650, 1108 668 C 1090 668, 1076 662, 1068 648 Z',
-            veinPath: 'M 1071 650 Q 1089 656, 1104 665',
+            at: 0.87,
+            path: 'M 1068 640 C 1090 630, 1106 642, 1108 660 C 1090 660, 1076 654, 1068 640 Z',
+            veinPath: 'M 1071 642 Q 1089 648, 1104 657',
         },
         {
             id: 'ltr-sparkle-2',
             type: 'star',
             at: 0.92,
-            cx: 1010,
+            cx: 1012,
             cy: 695,
-            path: buildFourPointSparklePath(1010, 695, 8.5, 4),
+            path: buildFourPointSparklePath(1012, 695, 8.5, 4),
         },
     ],
 };
@@ -285,17 +285,18 @@ export default function SulurScrollCanvas({
         target: containerRef,
         offset:
             variant === 'left-to-right'
-                ? ['start 72%', 'end 52%']
-                : ['start 72%', 'end 60%'],
+                ? ['start 88%', 'end 78%']
+                : ['start 88%', 'end 75%'],
     });
 
     const smoothProgress = useSpring(scrollYProgress, {
-        stiffness: 90,
-        damping: 24,
+        stiffness: 240,
+        damping: 30,
+        mass: 0.4,
         restDelta: 0.001,
     });
 
-    const trailProgress = useTransform(smoothProgress, [0.03, 1], [0, 1]);
+    const trailProgress = useTransform(smoothProgress, [0.015, 1], [0, 1]);
 
     return (
         <div
