@@ -94,7 +94,7 @@ export default function Home({ posts = [], articles = [], pageSetting, greeting,
                                     </Link>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 md:gap-8">
+                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 md:gap-8">
                                     {posts.map((post, idx) => (
                                         <NewsCard key={post.id} post={post} idx={idx} />
                                     ))}
@@ -118,7 +118,7 @@ export default function Home({ posts = [], articles = [], pageSetting, greeting,
                                     </Link>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 md:gap-8">
+                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 md:gap-8">
                                     {articles.map((article, idx) => (
                                         <ArticleCard key={article.id} article={article} idx={idx} />
                                     ))}
