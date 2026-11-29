@@ -1,5 +1,5 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from '@inertiajs/react';
 
 export default function ElegantHero({
@@ -7,22 +7,58 @@ export default function ElegantHero({
     description,
     subtitle,
     bgImage,
+    bgImages = [],
     primaryCta = { label: 'Lihat Kegiatan', href: '/kegiatan' },
     secondaryCta = { label: 'Tentang Kami', href: '/profil/visi-misi' },
     scrollTargetId,
 }) {
+    const defaultBg = 'https://images.unsplash.com/photo-1541339907198-e08756ebafe3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80';
+    const validBgImages = Array.isArray(bgImages) ? bgImages.filter(Boolean) : [];
+    const slides = validBgImages.length > 0 ? validBgImages : [bgImage || defaultBg];
+    const [currentIndex, setCurrentIndex] = useState(0);
+
+    const activeIndex = slides.length > 0 ? currentIndex % slides.length : 0;
+    const hasMultipleSlides = slides.length > 1;
+
+    useEffect(() => {
+        if (!hasMultipleSlides) {
+            return undefined;
+        }
+
+        const timer = setTimeout(() => {
+            setCurrentIndex((prev) => (prev + 1) % slides.length);
+        }, 6000);
+
+        return () => clearTimeout(timer);
+    }, [activeIndex, hasMultipleSlides, slides.length]);
+
+    const goToPrev = () => {
+        setCurrentIndex((prev) => (prev - 1 + slides.length) % slides.length);
+    };
+
+    const goToNext = () => {
+        setCurrentIndex((prev) => (prev + 1) % slides.length);
+    };
+
     return (
         <section className="relative min-h-[100svh] flex items-center overflow-hidden bg-slate-950 pt-28 pb-20 md:pt-36 md:pb-24">
-            {/* Background Image with Layered Dark Overlays */}
-            <div className="absolute inset-0 z-0">
-                <img
-                    src={bgImage || 'https://images.unsplash.com/photo-1541339907198-e08756ebafe3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'}
-                    alt=""
-                    aria-hidden="true"
-                    className="w-full h-full object-cover opacity-55"
-                />
-                <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/20 to-slate-950/85" />
-                <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/70 to-emerald-950/15" />
+            {/* Background Image Slideshow with Layered Dark Overlays */}
+            <div className="absolute inset-0 z-0 overflow-hidden">
+                <AnimatePresence initial={false}>
+                    <motion.img
+                        key={`${slides[activeIndex]}-${activeIndex}`}
+                        src={slides[activeIndex]}
+                        alt=""
+                        aria-hidden="true"
+                        initial={{ opacity: 0, scale: 1.06 }}
+                        animate={{ opacity: 0.55, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 1.1, ease: 'easeInOut' }}
+                        className="absolute inset-0 w-full h-full object-cover"
+                    />
+                </AnimatePresence>
+                <div className="absolute inset-0 z-[1] bg-gradient-to-b from-slate-950/80 via-slate-950/20 to-slate-950/85" />
+                <div className="absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/95 via-slate-950/70 to-emerald-950/15" />
             </div>
 
             <div className="container mx-auto px-6 md:px-12 lg:px-24 relative z-10">
@@ -76,6 +112,46 @@ export default function ElegantHero({
                     )}
                 </motion.div>
             </div>
+
+            {/* Slide Controls */}
+            {hasMultipleSlides && (
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/60 backdrop-blur-md border border-white/15 absolute bottom-6 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-12 lg:right-24 z-20">
+                    <button
+                        type="button"
+                        onClick={goToPrev}
+                        aria-label="Slide sebelumnya"
+                        className="w-7 h-7 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition-colors"
+                    >
+                        <i className="fas fa-chevron-left text-[10px]" />
+                    </button>
+
+                    <div className="flex items-center gap-1.5 px-1">
+                        {slides.map((_, index) => (
+                            <button
+                                key={index}
+                                type="button"
+                                onClick={() => setCurrentIndex(index)}
+                                aria-label={`Tampilkan slide ${index + 1}`}
+                                aria-current={index === activeIndex ? 'true' : undefined}
+                                className={`h-1.5 rounded-full transition-all duration-300 ${
+                                    index === activeIndex
+                                        ? 'w-5 bg-emerald-400'
+                                        : 'w-1.5 bg-white/35 hover:bg-white/60'
+                                }`}
+                            />
+                        ))}
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={goToNext}
+                        aria-label="Slide berikutnya"
+                        className="w-7 h-7 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition-colors"
+                    >
+                        <i className="fas fa-chevron-right text-[10px]" />
+                    </button>
+                </div>
+            )}
 
             {/* Scroll Down Indicator */}
             {scrollTargetId && (

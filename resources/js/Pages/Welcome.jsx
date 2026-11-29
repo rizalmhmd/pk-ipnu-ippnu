@@ -12,7 +12,7 @@ import { motion, MotionConfig } from 'framer-motion';
 import ArticleCard from '@/Components/ArticleCard';
 import NewsCard from '@/Components/NewsCard';
 
-export default function Home({ posts = [], articles = [], pageSetting, greeting, agendas = [], statistics = [], activeQuotes }) {
+export default function Home({ posts = [], articles = [], pageSetting, greeting, agendas = [], statistics = [], activeQuotes, heroSlides = [] }) {
     const { siteSetting, activeQuotes: sharedQuotes } = usePage().props;
     const resolvedQuotes = activeQuotes?.length > 0 ? activeQuotes : sharedQuotes;
 
@@ -23,6 +23,7 @@ export default function Home({ posts = [], articles = [], pageSetting, greeting,
         pageSetting?.header_bg_image_url ||
         siteSetting?.default_hero_image_url ||
         'https://images.unsplash.com/photo-1541339907198-e08756ebafe3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80';
+    const heroBgImages = (heroSlides || []).map((slide) => slide.image_url).filter(Boolean);
 
     const quotesFallbackBg =
         pageSetting?.header_bg_image_url ||
@@ -40,6 +41,7 @@ export default function Home({ posts = [], articles = [], pageSetting, greeting,
                     title={heroTitle}
                     description={heroDescription}
                     bgImage={heroBgImage}
+                    bgImages={heroBgImages}
                     scrollTargetId="beranda-konten"
                 />
 

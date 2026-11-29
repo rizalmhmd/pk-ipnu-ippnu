@@ -1,22 +1,31 @@
 import React, { useState } from 'react';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
+import { confirmDelete } from '@/Utils/confirmDelete';
 import {
     ArrowLeft,
     Save,
     Layout,
     ImageIcon as LucidImage,
+    Images,
     FileText,
     History,
     Target,
     Settings2,
     Sparkles,
     MousePointerClick,
+    Plus,
+    Trash2,
+    ChevronLeft,
+    ChevronRight,
+    Eye,
+    EyeOff,
+    Loader2,
     X
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-export default function Edit({ pageSetting }) {
+export default function Edit({ pageSetting, heroSlides = [] }) {
     const { data, setData, post, processing, errors } = useForm({
         hero_title: pageSetting.hero_title || '',
         hero_description: pageSetting.hero_description || '',
@@ -41,6 +50,74 @@ export default function Edit({ pageSetting }) {
     const [imagePreview, setImagePreview] = useState(pageSetting.hero_image_url);
     const [headerImagePreview, setHeaderImagePreview] = useState(pageSetting.header_bg_image_url);
     const [featureImagePreview, setFeatureImagePreview] = useState(pageSetting.feature_image_url);
+    const [isUploadingSlides, setIsUploadingSlides] = useState(false);
+    const [slideActionId, setSlideActionId] = useState(null);
+    const [slideError, setSlideError] = useState(null);
+
+    const handleSlideUpload = (e) => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        if (files.length === 0) return;
+
+        setIsUploadingSlides(true);
+        setSlideError(null);
+        router.post(
+            route('admin.hero-slides.store'),
+            { images: files },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onError: (errs) => {
+                    const firstErr = Object.values(errs || {})[0];
+                    setSlideError(firstErr || 'Gagal mengunggah gambar slide.');
+                },
+                onFinish: () => setIsUploadingSlides(false),
+            }
+        );
+    };
+
+    const handleMoveSlide = (index, direction) => {
+        const targetIndex = index + direction;
+        if (targetIndex < 0 || targetIndex >= heroSlides.length) return;
+
+        const reorderedIds = heroSlides.map((s) => s.id);
+        [reorderedIds[index], reorderedIds[targetIndex]] = [reorderedIds[targetIndex], reorderedIds[index]];
+
+        setSlideActionId(heroSlides[index].id);
+        setSlideError(null);
+        router.post(
+            route('admin.hero-slides.reorder'),
+            { ids: reorderedIds },
+            {
+                preserveScroll: true,
+                onFinish: () => setSlideActionId(null),
+            }
+        );
+    };
+
+    const handleToggleSlide = (slide) => {
+        setSlideActionId(slide.id);
+        setSlideError(null);
+        router.patch(
+            route('admin.hero-slides.toggle', slide.id),
+            { is_active: !slide.is_active },
+            {
+                preserveScroll: true,
+                onFinish: () => setSlideActionId(null),
+            }
+        );
+    };
+
+    const handleDeleteSlide = (slide) => {
+        confirmDelete('Gambar slide hero ini akan dihapus permanen.', () => {
+            setSlideActionId(slide.id);
+            setSlideError(null);
+            router.delete(route('admin.hero-slides.destroy', slide.id), {
+                preserveScroll: true,
+                onFinish: () => setSlideActionId(null),
+            });
+        });
+    };
 
     const handleImageChange = (e) => {
         const file = e.target.files[0];
@@ -194,6 +271,153 @@ export default function Edit({ pageSetting }) {
                             </div>
                         </div>
                     </div>
+
+                    {/* Hero Background Slides (Home Only) */}
+                    {isHomePage && (
+                        <div className="bg-white dark:bg-slate-900 p-10 rounded-lg border border-slate-100 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                                <div className="flex items-center gap-4">
+                                    <div className="p-3 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 rounded-lg">
+                                        <Images size={20} />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-lg font-bold text-slate-900 dark:text-white leading-none">Background Slide Hero</h3>
+                                        <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">
+                                            Unggah beberapa gambar untuk slideshow latar Beranda
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <label className={`relative inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
+                                    isUploadingSlides
+                                        ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 cursor-wait'
+                                        : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/20'
+                                }`}>
+                                    <input
+                                        type="file"
+                                        multiple
+                                        disabled={isUploadingSlides}
+                                        onChange={handleSlideUpload}
+                                        accept="image/jpeg,image/png,image/jpg,image/gif,image/webp"
+                                        className="hidden"
+                                    />
+                                    {isUploadingSlides ? (
+                                        <>
+                                            <Loader2 size={15} className="animate-spin" />
+                                            <span>Mengunggah...</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Plus size={15} />
+                                            <span>Tambah Gambar</span>
+                                        </>
+                                    )}
+                                </label>
+                            </div>
+
+                            {slideError && (
+                                <div className="mb-6 px-4 py-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 text-red-600 dark:text-red-400 text-xs font-semibold">
+                                    {slideError}
+                                </div>
+                            )}
+
+                            {heroSlides.length > 0 ? (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                                    {heroSlides.map((slide, index) => {
+                                        const isBusy = slideActionId === slide.id;
+                                        return (
+                                            <div
+                                                key={slide.id}
+                                                className={`group rounded-lg overflow-hidden border transition-all bg-slate-50 dark:bg-slate-800/60 ${
+                                                    slide.is_active
+                                                        ? 'border-slate-200 dark:border-slate-700'
+                                                        : 'border-dashed border-slate-300 dark:border-slate-700 opacity-65'
+                                                }`}
+                                            >
+                                                <div className="relative aspect-video bg-slate-900 overflow-hidden">
+                                                    <img
+                                                        src={slide.image_url}
+                                                        alt={`Slide ${index + 1}`}
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                    <div className="absolute top-2 left-2 flex items-center gap-1.5">
+                                                        <span className="px-2 py-0.5 rounded bg-slate-950/75 text-white text-[10px] font-black tracking-wider">
+                                                            #{index + 1}
+                                                        </span>
+                                                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                                                            slide.is_active
+                                                                ? 'bg-emerald-600/90 text-white'
+                                                                : 'bg-slate-700/90 text-slate-200'
+                                                        }`}>
+                                                            {slide.is_active ? 'Aktif' : 'Nonaktif'}
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <div className="p-2.5 flex items-center justify-between gap-1">
+                                                    <div className="flex items-center gap-1">
+                                                        <button
+                                                            type="button"
+                                                            disabled={index === 0 || isBusy}
+                                                            onClick={() => handleMoveSlide(index, -1)}
+                                                            title="Geser ke kiri"
+                                                            className="p-1.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-emerald-600 disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+                                                        >
+                                                            <ChevronLeft size={14} />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            disabled={index === heroSlides.length - 1 || isBusy}
+                                                            onClick={() => handleMoveSlide(index, 1)}
+                                                            title="Geser ke kanan"
+                                                            className="p-1.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-emerald-600 disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+                                                        >
+                                                            <ChevronRight size={14} />
+                                                        </button>
+                                                    </div>
+
+                                                    <div className="flex items-center gap-1">
+                                                        <button
+                                                            type="button"
+                                                            disabled={isBusy}
+                                                            onClick={() => handleToggleSlide(slide)}
+                                                            title={slide.is_active ? 'Nonaktifkan slide' : 'Aktifkan slide'}
+                                                            className={`p-1.5 rounded border transition-colors ${
+                                                                slide.is_active
+                                                                    ? 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100'
+                                                                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 hover:text-emerald-600'
+                                                            }`}
+                                                        >
+                                                            {slide.is_active ? <Eye size={14} /> : <EyeOff size={14} />}
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            disabled={isBusy}
+                                                            onClick={() => handleDeleteSlide(slide)}
+                                                            title="Hapus slide"
+                                                            className="p-1.5 rounded bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 text-red-500 hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors"
+                                                        >
+                                                            <Trash2 size={14} />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <div className="py-10 px-6 text-center rounded-lg border-2 border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20">
+                                    <Images size={32} className="mx-auto text-slate-300 dark:text-slate-600 mb-3" />
+                                    <p className="text-sm font-bold text-slate-600 dark:text-slate-300">
+                                        Belum ada gambar slide hero.
+                                    </p>
+                                    <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+                                        Saat kosong, Hero tetap memakai <strong>Hero Banner</strong> tunggal di sebelah kanan. Unggah 2 gambar atau lebih di sini untuk mengaktifkan slideshow otomatis.
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                    )}
 
                     {/* Header Card Customization */}
                     <div className="bg-white dark:bg-slate-900 p-10 rounded-lg border border-slate-100 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none">

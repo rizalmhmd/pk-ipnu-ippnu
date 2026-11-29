@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 
 use App\Models\PageSetting;
 use App\Models\Agenda;
+use App\Models\HeroSlide;
 use App\Models\Quote;
 use App\Models\Statistic;
 use Inertia\Inertia;
@@ -47,7 +48,10 @@ class PublicController extends Controller
         // Fetch active statistics
         $statistics = Cache::remember('public_statistics', 600, fn () => Statistic::active()->ordered()->get());
 
-        return Inertia::render('Welcome', compact('posts', 'articles', 'pageSetting', 'greeting', 'agendas', 'activeQuotes', 'statistics'));
+        // Fetch active hero slides
+        $heroSlides = Cache::remember('welcome_hero_slides', 600, fn () => HeroSlide::where('is_active', true)->orderBy('order', 'asc')->orderBy('id', 'asc')->get());
+
+        return Inertia::render('Welcome', compact('posts', 'articles', 'pageSetting', 'greeting', 'agendas', 'activeQuotes', 'statistics', 'heroSlides'));
     }
 
     public function profile()

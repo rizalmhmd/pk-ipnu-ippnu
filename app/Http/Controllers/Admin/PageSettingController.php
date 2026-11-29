@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
+use App\Models\HeroSlide;
 use App\Models\PageSetting;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class PageSettingController extends Controller
@@ -18,7 +20,11 @@ class PageSettingController extends Controller
 
     public function edit(PageSetting $pageSetting)
     {
-        return \Inertia\Inertia::render('Admin/Settings/Pages/Edit', compact('pageSetting'));
+        $heroSlides = $pageSetting->page_name === 'home'
+            ? HeroSlide::orderBy('order', 'asc')->orderBy('id', 'asc')->get()
+            : [];
+
+        return \Inertia\Inertia::render('Admin/Settings/Pages/Edit', compact('pageSetting', 'heroSlides'));
     }
 
     public function update(Request $request, PageSetting $pageSetting)
@@ -59,6 +65,7 @@ class PageSettingController extends Controller
         }
 
         $pageSetting->update($validated);
+        Cache::forget("page_setting_{$pageSetting->page_name}");
 
         return redirect()->route('admin.page-settings.index')
             ->with('success', 'Pengaturan halaman berhasil diperbarui.');
